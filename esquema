@@ -7,6 +7,7 @@
 -- - Este esquema NO almacena ubicaciones GPS del bus.
 -- - Waze se utiliza para navegación; no se crea ubicaciones_bus.
 -- - Configura RLS y sus políticas antes de conectar la aplicación.
+-- - Ejecuta migracion_rutas.sql después de crear estas tablas.
 -- =========================================================
 
 create extension if not exists pgcrypto;
@@ -46,13 +47,13 @@ create table if not exists public.rutas (
 -- 4. PARADAS
 create table if not exists public.paradas (
     id_parada uuid primary key default gen_random_uuid(),
-    id_ruta uuid not null
+    id_ruta uuid
         references public.rutas(id_ruta) on delete restrict,
     nombre varchar(100) not null,
     direccion varchar(250),
     latitud numeric(10,7) check (latitud between -90 and 90),
     longitud numeric(10,7) check (longitud between -180 and 180),
-    orden integer not null check (orden > 0),
+    orden integer check (orden > 0),
     estado boolean not null default true,
     unique (id_ruta, orden),
     -- Necesario para validar que la parada pertenezca a la ruta.

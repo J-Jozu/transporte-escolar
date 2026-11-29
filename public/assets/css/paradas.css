@@ -1,0 +1,231 @@
+.paradas-content {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-width: 0;
+}
+
+.paradas-content .page-heading h2 {
+    margin-bottom: 6px;
+}
+
+.paradas-content .page-heading p {
+    margin-bottom: 0;
+    color: #6b7280;
+}
+
+.paradas-panel {
+    width: 100%;
+    min-width: 0;
+    padding: 22px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+}
+
+.paradas-panel-heading {
+    margin-bottom: 20px;
+}
+
+.paradas-panel-heading h5 {
+    margin: 0 0 6px;
+    color: #111827;
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.paradas-panel-heading h5 i {
+    margin-right: 7px;
+}
+
+.paradas-panel-heading p {
+    margin: 0;
+    color: #6b7280;
+    font-size: 13px;
+}
+
+.paradas-filtros {
+    display: grid;
+    grid-template-columns: minmax(220px, 2fr) minmax(180px, 1fr) auto;
+    align-items: end;
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.parada-busqueda,
+.parada-filtro {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+}
+
+.parada-busqueda label,
+.parada-filtro label {
+    color: #374151;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.parada-input-icon {
+    position: relative;
+}
+
+.parada-input-icon i {
+    position: absolute;
+    top: 50%;
+    left: 12px;
+    z-index: 1;
+    color: #9ca3af;
+    transform: translateY(-50%);
+}
+
+.parada-input-icon .form-control {
+    padding-left: 36px;
+}
+
+.parada-input-icon .form-control,
+.parada-filtro .form-select,
+.parada-filtro-reset .btn {
+    min-height: 41px;
+    border-color: #d1d5db;
+    border-radius: 7px;
+    font-size: 13px;
+}
+
+.parada-filtro-reset .btn {
+    border: 1px solid #d1d5db;
+}
+
+.paradas-table {
+    margin-bottom: 0;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.paradas-table thead th {
+    padding: 13px 12px;
+    background: #f9fafb;
+    color: #4b5563;
+    border-bottom: 1px solid #e5e7eb;
+    font-weight: 600;
+}
+
+.paradas-table tbody td {
+    padding: 14px 12px;
+    color: #374151;
+    border-bottom-color: #f1f5f9;
+    vertical-align: middle;
+}
+
+.paradas-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.paradas-table tbody tr:hover {
+    background: #fafafa;
+}
+
+.parada-cantidad {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 32px;
+    padding: 5px 9px;
+    border-radius: 20px;
+    color: #2459a9;
+    background: #e8f0ff;
+    font-weight: 700;
+}
+
+.parada-sin-asignar {
+    color: #6b7280;
+    font-style: italic;
+}
+
+.parada-sin-asignar i {
+    margin-right: 4px;
+}
+
+.paradas-map-panel {
+    min-width: 0;
+    padding: 0;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+}
+
+.paradas-map-heading {
+    padding: 18px 22px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.paradas-map-heading h5 {
+    margin: 0 0 5px;
+    color: #111827;
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.paradas-map-heading p {
+    margin: 0;
+    color: #6b7280;
+    font-size: 13px;
+}
+
+#mapaParadas {
+    height: 390px;
+    background: #eef4f7;
+}
+
+.parada-marker {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 3px solid #fff;
+    border-radius: 50%;
+    color: #fff;
+    background: #2459a9;
+    box-shadow: 0 2px 6px rgb(23 52 91 / 35%);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.paradas-map-empty {
+    display: grid;
+    height: 100%;
+    place-items: center;
+    padding: 25px;
+    color: #6b7280;
+    text-align: center;
+}
+
+@media (max-width: 1000px) {
+    .paradas-filtros {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .parada-filtro-reset {
+        display: flex;
+        align-items: end;
+    }
+}
+
+@media (max-width: 600px) {
+    .paradas-panel {
+        padding: 16px;
+    }
+
+    .paradas-filtros {
+        grid-template-columns: 1fr;
+    }
+
+    .parada-filtro-reset .btn {
+        width: 100%;
+    }
+
+    #mapaParadas {
+        height: 300px;
+    }
+}
