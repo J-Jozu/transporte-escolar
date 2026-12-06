@@ -23,9 +23,7 @@ function nombreCompletoConductor(array $conductor): string
 {
     $partes = [
         $conductor['nombre'] ?? '',
-        $conductor['segundo_nombre'] ?? '',
-        $conductor['apellido'] ?? '',
-        $conductor['segundo_apellido'] ?? ''
+        $conductor['apellido'] ?? ''
     ];
 
     return trim(implode(' ', array_filter(
@@ -101,7 +99,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         error_log('Error al registrar conductor: ' . $e->getMessage());
 
         $_SESSION['mensaje_conductor'] =
-            'No fue posible registrar el conductor. Verifica los datos e inténtalo nuevamente.';
+            'No fue posible registrar el conductor. Detalle: ' . $e->getMessage();
         $_SESSION['tipo_mensaje_conductor'] = 'error';
     }
 
@@ -355,58 +353,56 @@ if ($nombreUsuario === '') {
                         class="conductor-form"
                     >
                         <div class="conductor-field">
-                            <label for="nombre">Primer nombre *</label>
+                            <label for="nombre">Nombre completo *</label>
                             <input
                                 type="text"
                                 id="nombre"
                                 name="nombre"
                                 minlength="2"
-                                maxlength="30"
-                                pattern="[A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]{2,30}"
-                                title="Escribe entre 2 y 30 letras. Se permiten tildes, ñ y espacios."
+                                maxlength="100"
+                                pattern="[A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]{2,100}"
+                                title="Escribe entre 2 y 100 letras. Se permiten tildes, ñ y espacios."
                                 autocomplete="given-name"
                                 required
                             >
                         </div>
 
                         <div class="conductor-field">
-                            <label for="segundo_nombre">Segundo nombre</label>
-                            <input
-                                type="text"
-                                id="segundo_nombre"
-                                name="segundo_nombre"
-                                minlength="2"
-                                maxlength="30"
-                                pattern="[A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]{2,30}"
-                                title="Si lo completas, escribe entre 2 y 30 letras."
-                            >
-                        </div>
-
-                        <div class="conductor-field">
-                            <label for="apellido">Primer apellido *</label>
+                            <label for="apellido">Apellidos *</label>
                             <input
                                 type="text"
                                 id="apellido"
                                 name="apellido"
                                 minlength="2"
-                                maxlength="30"
-                                pattern="[A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]{2,30}"
-                                title="Escribe entre 2 y 30 letras. Se permiten tildes, ñ y espacios."
+                                maxlength="100"
+                                pattern="[A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]{2,100}"
+                                title="Escribe entre 2 y 100 letras. Se permiten tildes, ñ y espacios."
                                 autocomplete="family-name"
                                 required
                             >
                         </div>
 
                         <div class="conductor-field">
-                            <label for="segundo_apellido">Segundo apellido</label>
+                            <label for="correo">Correo electrónico *</label>
                             <input
-                                type="text"
-                                id="segundo_apellido"
-                                name="segundo_apellido"
-                                minlength="2"
-                                maxlength="30"
-                                pattern="[A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]{2,30}"
-                                title="Si lo completas, escribe entre 2 y 30 letras."
+                                type="email"
+                                id="correo"
+                                name="correo"
+                                maxlength="100"
+                                autocomplete="email"
+                                required
+                            >
+                        </div>
+
+                        <div class="conductor-field">
+                            <label for="password">Contraseña inicial *</label>
+                            <input
+                                type="password"
+                                id="password"
+                                name="password"
+                                minlength="8"
+                                autocomplete="new-password"
+                                required
                             >
                         </div>
                             
@@ -418,7 +414,7 @@ if ($nombreUsuario === '') {
                                 name="numero_licencia"
                                 minlength="12"
                                 maxlength="13"
-                                pattern="[A-Za-z0-9-]{12,13}"
+                                pattern="[A-Za-z0-9\-]{12,13}"
                                 title="La licencia debe tener entre 12 y 13 caracteres. Solo letras, números y guiones."
                                 required
                             >
@@ -438,21 +434,6 @@ if ($nombreUsuario === '') {
                                 autocomplete="tel"
                                 required
                             >
-                        </div>
-
-                        <div class="conductor-field">
-                            <label for="tipo_sangre">Tipo de sangre</label>
-                            <select id="tipo_sangre" name="tipo_sangre">
-                                <option value="">Seleccionar</option>
-                                <option value="A+">A+</option>
-                                <option value="A-">A-</option>
-                                <option value="B+">B+</option>
-                                <option value="B-">B-</option>
-                                <option value="AB+">AB+</option>
-                                <option value="AB-">AB-</option>
-                                <option value="O+">O+</option>
-                                <option value="O-">O-</option>
-                            </select>
                         </div>
 
                         <div class="conductor-field">
@@ -504,9 +485,9 @@ if ($nombreUsuario === '') {
                             <thead>
                                 <tr>
                                     <th>Nombre completo</th>
+                                    <th>Correo</th>
                                     <th>Licencia</th>
                                     <th>Teléfono</th>
-                                    <th>Tipo de sangre</th>
                                     <th>Estado</th>
                                     <th>Acciones</th>
                                 </tr>
@@ -549,17 +530,17 @@ if ($nombreUsuario === '') {
                                             </td>
                                             <td>
                                                 <?= escaparConductor(
+                                                    $conductor['correo'] ?? '—'
+                                                ) ?>
+                                            </td>
+                                            <td>
+                                                <?= escaparConductor(
                                                     $conductor['numero_licencia'] ?? '—'
                                                 ) ?>
                                             </td>
                                             <td>
                                                 <?= escaparConductor(
                                                     $conductor['telefono'] ?? '—'
-                                                ) ?>
-                                            </td>
-                                            <td>
-                                                <?= escaparConductor(
-                                                    $conductor['tipo_sangre'] ?? '—'
                                                 ) ?>
                                             </td>
                                             <td>
@@ -642,20 +623,12 @@ if ($nombreUsuario === '') {
                     <input type="hidden" name="id_conductor" id="editarIdConductor">
                     <div class="row g-3">
                         <div class="col-md-6">
-                            <label class="form-label" for="editarNombre">Primer nombre *</label>
-                            <input class="form-control" id="editarNombre" name="nombre" minlength="2" maxlength="30" required>
+                            <label class="form-label" for="editarNombre">Nombre completo *</label>
+                            <input class="form-control" id="editarNombre" name="nombre" minlength="2" maxlength="100" required>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label" for="editarSegundoNombre">Segundo nombre</label>
-                            <input class="form-control" id="editarSegundoNombre" name="segundo_nombre" minlength="2" maxlength="30">
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label" for="editarApellido">Primer apellido *</label>
-                            <input class="form-control" id="editarApellido" name="apellido" minlength="2" maxlength="30" required>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label" for="editarSegundoApellido">Segundo apellido</label>
-                            <input class="form-control" id="editarSegundoApellido" name="segundo_apellido" minlength="2" maxlength="30">
+                            <label class="form-label" for="editarApellido">Apellidos *</label>
+                            <input class="form-control" id="editarApellido" name="apellido" minlength="2" maxlength="100" required>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label" for="editarLicencia">N.º de licencia *</label>
@@ -664,14 +637,6 @@ if ($nombreUsuario === '') {
                         <div class="col-md-6">
                             <label class="form-label" for="editarTelefono">Teléfono *</label>
                             <input class="form-control" id="editarTelefono" name="telefono" inputmode="numeric" minlength="8" maxlength="8" required>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label" for="editarTipoSangre">Tipo de sangre</label>
-                            <select class="form-select" id="editarTipoSangre" name="tipo_sangre">
-                                <option value="">Sin especificar</option>
-                                <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
-                                <option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
-                            </select>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label" for="editarEstadoConductor">Estado</label>
@@ -827,13 +792,12 @@ let registroConductorActual = null;
 const etiquetasConductor = {
     id_conductor: 'Identificador',
     id_usuario: 'Usuario relacionado',
-    nombre: 'Primer nombre',
-    segundo_nombre: 'Segundo nombre',
-    apellido: 'Primer apellido',
-    segundo_apellido: 'Segundo apellido',
+    nombre: 'Nombre completo',
+    apellido: 'Apellidos',
+    correo: 'Correo electrónico',
+    rol: 'Rol',
     numero_licencia: 'N.º de licencia',
     telefono: 'Teléfono',
-    tipo_sangre: 'Tipo de sangre',
     estado: 'Estado',
     fecha_creacion: 'Fecha de creación'
 };
@@ -871,12 +835,9 @@ function mostrarDetalleConductor(registro) {
 function cargarFormularioConductor(registro) {
     document.getElementById('editarIdConductor').value = registro.id_conductor || '';
     document.getElementById('editarNombre').value = registro.nombre || '';
-    document.getElementById('editarSegundoNombre').value = registro.segundo_nombre || '';
     document.getElementById('editarApellido').value = registro.apellido || '';
-    document.getElementById('editarSegundoApellido').value = registro.segundo_apellido || '';
     document.getElementById('editarLicencia').value = registro.numero_licencia || '';
     document.getElementById('editarTelefono').value = registro.telefono || '';
-    document.getElementById('editarTipoSangre').value = registro.tipo_sangre || '';
     document.getElementById('editarEstadoConductor').value =
         registro.estado === true || registro.estado === 'true' ||
         registro.estado === 1 || registro.estado === '1' ? 'true' : 'false';
@@ -899,9 +860,7 @@ if (modalDetalleConductor) {
         document.getElementById('tituloModalDetalleConductor').textContent =
             `Conductor: ${[
                 registroConductorActual.nombre,
-                registroConductorActual.segundo_nombre,
-                registroConductorActual.apellido,
-                registroConductorActual.segundo_apellido
+                registroConductorActual.apellido
             ].filter(Boolean).join(' ')}`;
         mostrarDetalleConductor(registroConductorActual);
         cargarFormularioConductor(registroConductorActual);
@@ -947,28 +906,27 @@ const formularioConductor = document.querySelector('.conductor-form');
 if (formularioConductor) {
     const camposNombre = [
         'nombre',
-        'segundo_nombre',
-        'apellido',
-        'segundo_apellido'
+        'apellido'
     ];
 
-    // Nombres y apellidos: solo letras y espacios, máximo 30.
+    // El esquema guarda el nombre completo y los apellidos en usuarios.
     camposNombre.forEach((id) => {
         const campo = document.getElementById(id);
         if (!campo) return;
 
-        campo.maxLength = 30;
+        campo.maxLength = 100;
 
         campo.addEventListener('input', () => {
             campo.value = campo.value
                 .replace(/[^\p{L} ]/gu, '')
-                .slice(0, 30);
+                .slice(0, 100);
         });
 
         campo.addEventListener('keydown', (evento) => {
             if (evento.ctrlKey || evento.metaKey || evento.altKey) return;
 
             if (
+                typeof evento.key === 'string' &&
                 evento.key.length === 1 &&
                 !/^[\p{L} ]$/u.test(evento.key)
             ) {
@@ -993,6 +951,7 @@ if (formularioConductor) {
             if (evento.ctrlKey || evento.metaKey || evento.altKey) return;
 
             if (
+                typeof evento.key === 'string' &&
                 evento.key.length === 1 &&
                 !/^[a-zA-Z0-9-]$/.test(evento.key)
             ) {
@@ -1018,6 +977,7 @@ if (formularioConductor) {
             if (evento.ctrlKey || evento.metaKey || evento.altKey) return;
 
             if (
+                typeof evento.key === 'string' &&
                 evento.key.length === 1 &&
                 !/^[0-9]$/.test(evento.key)
             ) {
@@ -1030,14 +990,18 @@ if (formularioConductor) {
     formularioConductor.addEventListener('submit', (evento) => {
         const requeridos = [
             { id: 'nombre', min: 2, max: 30, nombre: 'El nombre' },
-            { id: 'apellido', min: 2, max: 30, nombre: 'El apellido' },
+            { id: 'apellido', min: 2, max: 30, nombre: 'Los apellidos' },
+            { id: 'correo', min: 3, max: 50, nombre: 'El correo electrónico' },
+            { id: 'password', min: 8, max: 16, nombre: 'La contraseña' },
             { id: 'numero_licencia', min: 12, max: 13, nombre: 'La licencia' },
             { id: 'telefono', min: 8, max: 8, nombre: 'El teléfono' }
         ];
 
         for (const regla of requeridos) {
             const campo = document.getElementById(regla.id);
-            const valor = campo.value.trim();
+            const valor = regla.id === 'password'
+                ? campo.value
+                : campo.value.trim();
 
             if (valor.length < regla.min || valor.length > regla.max) {
                 evento.preventDefault();

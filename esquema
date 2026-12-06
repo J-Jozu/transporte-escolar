@@ -28,11 +28,15 @@ create table if not exists public.usuarios (
 -- 2. CONDUCTORES
 create table if not exists public.conductores (
     id_conductor uuid primary key default gen_random_uuid(),
-    id_usuario uuid not null unique
-        references public.usuarios(id_usuario) on delete restrict,
     numero_licencia varchar(50) not null unique,
-    estado boolean not null default true
+    estado boolean not null default true,
+    id_usuario uuid
+        references public.usuarios(id_usuario)
 );
+
+create unique index if not exists conductores_id_usuario_unique
+    on public.conductores(id_usuario)
+    where id_usuario is not null;
 
 -- 3. RUTAS
 create table if not exists public.rutas (

@@ -2,6 +2,85 @@
 // Configuración de Supabase
 define('SUPABASE_URL', 'https://gwvpltylnxlkuciojvlq.supabase.co');
 define('SUPABASE_KEY', 'sb_publishable_adVwcqrfmvGUZFK9XOnudQ_Iol5T2et');
+
+function supabaseServiceRoleKey(): string
+{
+    foreach (['SUPABASE_SERVICE_ROLE_KEY', 'SUPABASE_SECRET_KEY'] as $nombre) {
+        $key = getenv($nombre);
+        if ($key === false || trim($key) === '') {
+            $key = $_SERVER[$nombre] ?? $_ENV[$nombre] ?? '';
+        }
+
+        if (is_string($key) && trim($key) !== '') {
+            return trim($key);
+        }
+    }
+
+    throw new RuntimeException(
+        'Configura SUPABASE_SERVICE_ROLE_KEY en el entorno del servidor.'
+    );
+}
+
+/**
+ * Ejecuta una solicitud protegida a la API de administración de Supabase.
+ */
+function supabaseAdminRequest(
+    string $ruta,
+    string $metodo = 'GET',
+    ?array $datos = null
+): array {
+    $key = supabaseServiceRoleKey();
+    $url = rtrim(SUPABASE_URL, '/') . $ruta;
+    $payload = $datos === null ? null : json_encode($datos);
+
+    if ($datos !== null && $payload === false) {
+        throw new RuntimeException(
+            'No fue posible preparar los datos para Supabase: ' . json_last_error_msg()
+        );
+    }
+
+    $ch = curl_init($url);
+
+    curl_setopt_array($ch, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_CUSTOMREQUEST => $metodo,
+        CURLOPT_HTTPHEADER => [
+            'apikey: ' . $key,
+            'Authorization: Bearer ' . $key,
+            'Content-Type: application/json',
+            'Accept: application/json'
+        ],
+        CURLOPT_CONNECTTIMEOUT => 10,
+        CURLOPT_TIMEOUT => 30
+    ]);
+
+    if ($payload !== null) {
+        curl_setopt($ch, CURLOPT_POSTFIELDS, $payload);
+    }
+
+    $respuesta = curl_exec($ch);
+    $error = curl_error($ch);
+    $codigo = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+
+    curl_close($ch);
+
+    if ($respuesta === false) {
+        throw new RuntimeException(
+            'Error de conexión con la API de administración de Supabase: ' . $error
+        );
+    }
+
+    $resultado = json_decode($respuesta, true);
+
+    if ($codigo < 200 || $codigo >= 300) {
+        throw new RuntimeException(
+            'Error de Supabase Admin (' . $codigo . '): ' . $respuesta
+        );
+    }
+
+    return is_array($resultado) ? $resultado : [];
+}
+
 /**
  * Renueva el token de acceso usando el refresh_token.
  */
