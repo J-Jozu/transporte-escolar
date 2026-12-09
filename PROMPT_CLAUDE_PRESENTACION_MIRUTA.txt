@@ -1,0 +1,48 @@
+Actúa como consultor de estrategia y diseñador de presentaciones ejecutivas. Analiza el proyecto disponible en este espacio de trabajo y crea una presentación ejecutiva, clara y visual, en español, sobre el sistema MIRUTA del Colegio Nova Aura.
+
+ENTREGABLE
+- Genera un archivo PowerPoint editable (.pptx), formato panorámico 16:9, listo para presentar a directivos.
+- Si la herramienta lo permite, entrega también una versión PDF.
+- Guarda los archivos en la carpeta raíz del proyecto y confirma sus nombres.
+- No respondas solo con un esquema: crea los archivos.
+
+INVESTIGACIÓN Y PRECISIÓN
+- Antes de diseñar, inspecciona el código, el esquema SQL, las pruebas/mock data y los recursos visuales del proyecto.
+- Basa cada afirmación en evidencia del repositorio. No inventes cifras de usuarios, estudiantes, buses, ahorros, costos, presupuesto, fechas, equipo, resultados, adopción o funcionalidades.
+- Si falta información, indícala como “Por definir” o como pregunta para la presentación; no rellenes vacíos con estimaciones.
+- Distingue claramente lo que está implementado de lo que es una oportunidad o siguiente paso.
+- No presentes como terminado el registro de asistencia por conductor, una app para acudientes, escaneo QR, GPS en tiempo real ni navegación Waze: no los confirmes como flujos implementados en el código disponible.
+- El dashboard sí consulta y muestra eventos de asistencia recientes y llegadas desde Supabase. El esquema define asistencias y un UUID de QR, pero eso no demuestra que exista una interfaz para registrar escaneos.
+- Señala como dependencia de puesta en producción la configuración y verificación de RLS/políticas de acceso en Supabase; el esquema del proyecto lo deja indicado.
+- No expongas credenciales, claves, tokens, datos personales ni valores de configuración. No incluyas secretos ni información real de cuentas en diapositivas o notas.
+
+CONTEXTO TÉCNICO CONFIRMADO
+- Aplicación web administrativa en PHP con JavaScript y CSS.
+- Supabase para autenticación y datos PostgreSQL vía API REST.
+- Inicio de sesión para rol administrador.
+- Módulos presentes para dashboard, estudiantes, conductores, buses, rutas y paradas.
+- El dashboard consulta conteos de estudiantes, conductores, buses y rutas, además de eventos recientes y últimas llegadas.
+- La pantalla de paradas presenta ubicaciones en mapa con Leaflet/OpenStreetMap, búsqueda y filtros.
+- La gestión de rutas vincula un bus y paradas ordenadas; valida bus/paradas activos y capacidad del bus en la función SQL guardar_ruta.
+- El repositorio incluye mocks/pruebas de rutas y paradas; describe esto con precisión y no lo presentes como cobertura completa de pruebas.
+- El repositorio contiene el logo en public/assets/img/logo-negro.png y una imagen de transporte escolar en public/assets/img/transporte-escolar.jpg. Úsalos si resultan apropiados.
+
+ESTRUCTURA DE LA PRESENTACIÓN (10 diapositivas)
+1. Portada: MIRUTA — Sistema de Gestión y Seguimiento del Transporte Escolar; Colegio Nova Aura.
+2. Resumen ejecutivo: qué es, para quién es y qué valor busca aportar, sin afirmar resultados no medidos.
+3. Necesidad y oportunidad: explica el reto de coordinar información escolar y transporte como contexto/hipótesis del proyecto, no como hallazgo medido.
+4. Solución y alcance actual: módulos realmente presentes y su propósito.
+5. Flujo operativo: estudiantes, conductores, buses, rutas/paradas y consulta de actividad; diferencia gestión administrativa de funciones que aún no se demuestran.
+6. Demostración visual: usa logo y recursos existentes; recrea diagramas/mockups limpios si no hay capturas utilizables. No inventes datos reales.
+7. Arquitectura: PHP/web → autenticación y API de Supabase → PostgreSQL; incluye Leaflet/OpenStreetMap para el mapa de paradas.
+8. Beneficios esperados e indicadores por medir: presenta beneficios como expectativas y sugiere indicadores sin asignarles valores ficticios.
+9. Riesgos, dependencias y siguientes pasos: completar/verificar políticas RLS; confirmar flujo y responsables de asistencia; validar datos y despliegue; definir pruebas, capacitación, métricas y plan de operación. Marca lo no documentado como pendiente por validar.
+10. Cierre ejecutivo: propuesta de valor, decisiones/apoyos solicitados y campos “Por definir” cuando falte información.
+
+DISEÑO Y TONO
+- Tono ejecutivo, concreto y comprensible para personas no técnicas; una idea principal por diapositiva, poco texto y visualizaciones con propósito.
+- Estilo limpio y consistente, inspirado en la interfaz del proyecto: azul marino, azul medio, fondo claro y acentos amarillos; tipografía legible y buen contraste.
+- Evita párrafos densos, adornos innecesarios y gráficos con números inventados.
+- Incluye notas del presentador breves con el mensaje clave y, cuando corresponda, qué dato falta validar.
+- Añade una diapositiva final o nota breve con las fuentes consultadas dentro del repositorio (archivos/rutas), sin mostrar secretos.
+- Revisa ortografía, consistencia y legibilidad; verifica que el PPTX abra correctamente antes de entregarlo.
