@@ -6,12 +6,11 @@
  */
 function cargarDatosRutasMock(): array
 {
-    $datosMock = require __DIR__ . '/../data/mock_rutas.php';
+    $datosMock = require __DIR__ . '/data/mock_rutas.php';
     $buses = $datosMock['buses'];
-    $rutas = $_SESSION['rutas_mock'] ?? $datosMock['rutas'];
-    $paradas = require __DIR__ . '/../data/mock_paradas.php';
+    $rutas = $_SESSION['rutas_mock'] ?? [];
+    $paradas = require __DIR__ . '/data/mock_paradas.php';
 
-    $estudiantesPorParada = [];
     foreach ($paradas as &$parada) {
         $idParada = (string) $parada['id_parada'];
         $idAcudiente = (string) ($parada['id_acudiente'] ?? '');
@@ -20,7 +19,6 @@ function cargarDatosRutasMock(): array
             : [];
         $parada['cantidad_estudiantes'] = count($parada['ids_estudiantes']);
         $parada['id_ruta'] = null;
-        $estudiantesPorParada[$idParada] = $parada['ids_estudiantes'];
     }
     unset($parada);
 
@@ -30,6 +28,17 @@ function cargarDatosRutasMock(): array
     }
 
     foreach ($rutas as &$ruta) {
+        $idsParadas = $ruta['ids_paradas'] ?? array_map(
+            fn($parada) => is_array($parada)
+                ? ($parada['id_parada'] ?? '')
+                : $parada,
+            $ruta['paradas'] ?? []
+        );
+        $ruta['ids_paradas'] = array_values(array_filter(
+            array_map('strval', $idsParadas),
+            fn($idParada) => $idParada !== ''
+        ));
+
         $bus = null;
         foreach ($buses as $busDisponible) {
             if ((string) $busDisponible['id_bus'] === (string) ($ruta['id_bus'] ?? '')) {
@@ -40,7 +49,7 @@ function cargarDatosRutasMock(): array
 
         $ruta['bus'] = $bus;
         $ruta['paradas'] = [];
-        foreach ($ruta['ids_paradas'] ?? $ruta['paradas'] ?? [] as $idParada) {
+        foreach ($ruta['ids_paradas'] as $idParada) {
             $idParada = (string) $idParada;
             if (!isset($paradasPorId[$idParada])) {
                 continue;
@@ -85,9 +94,9 @@ function guardarRutaMock(
         );
     }
 
-    $datosMock = require __DIR__ . '/../data/mock_rutas.php';
-    $rutas = $_SESSION['rutas_mock'] ?? $datosMock['rutas'];
-    $paradas = require __DIR__ . '/../data/mock_paradas.php';
+    $datosMock = require __DIR__ . '/data/mock_rutas.php';
+    $rutas = $_SESSION['rutas_mock'] ?? [];
+    $paradas = require __DIR__ . '/data/mock_paradas.php';
     $paradasPorId = [];
 
     foreach ($paradas as $parada) {
@@ -146,6 +155,20 @@ function guardarRutaMock(
     }
 
     $idRuta = trim($idRuta);
+    if ($idRuta !== '') {
+        $rutaExiste = false;
+        foreach ($rutas as $ruta) {
+            if ((string) ($ruta['id_ruta'] ?? '') === $idRuta) {
+                $rutaExiste = true;
+                break;
+            }
+        }
+
+        if (!$rutaExiste) {
+            throw new InvalidArgumentException('La ruta seleccionada ya no existe.');
+        }
+    }
+
     if ($idRuta === '') {
         $idRuta = 'mock-route-' . bin2hex(random_bytes(5));
     }
@@ -161,8 +184,14 @@ function guardarRutaMock(
             unset($ruta['paradas'], $ruta['bus']);
             $rutaEncontrada = true;
         } else {
+            $idsParadasExistentes = $ruta['ids_paradas'] ?? array_map(
+                fn($parada) => is_array($parada)
+                    ? ($parada['id_parada'] ?? '')
+                    : $parada,
+                $ruta['paradas'] ?? []
+            );
             $ruta['ids_paradas'] = array_values(array_filter(
-                $ruta['ids_paradas'] ?? array_column($ruta['paradas'] ?? [], 'id_parada'),
+                $idsParadasExistentes,
                 fn($id) => !in_array((string) $id, $idsParadas, true)
             ));
             unset($ruta['paradas'], $ruta['bus']);
@@ -178,6 +207,29 @@ function guardarRutaMock(
             'estado' => true,
             'ids_paradas' => $idsParadas
         ];
+    }
+
+    $_SESSION['rutas_mock'] = $rutasActualizadas;
+}
+
+/**
+ * Elimina una ruta mock y deja sus paradas disponibles para otros recorridos.
+ */
+function eliminarRutaMock(string $idRuta): void
+{
+    $idRuta = trim($idRuta);
+    if ($idRuta === '') {
+        throw new InvalidArgumentException('Selecciona una ruta válida para eliminar.');
+    }
+
+    $rutas = $_SESSION['rutas_mock'] ?? [];
+    $rutasActualizadas = array_values(array_filter(
+        $rutas,
+        fn($ruta) => (string) ($ruta['id_ruta'] ?? '') !== $idRuta
+    ));
+
+    if (count($rutasActualizadas) === count($rutas)) {
+        throw new InvalidArgumentException('La ruta seleccionada ya no existe.');
     }
 
     $_SESSION['rutas_mock'] = $rutasActualizadas;

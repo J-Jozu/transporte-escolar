@@ -38,7 +38,7 @@ $errorCarga = '';
 
 try {
     // Fuente local temporal para probar la pantalla sin conexión a Supabase.
-    $paradas = listarParadas();
+    $paradas = listarParadasMock();
 
     foreach ($paradas as $parada) {
         $ruta = $parada['ruta'] ?? null;
@@ -137,7 +137,7 @@ foreach ($paradas as $parada) {
             <a href="paradas.php" class="nav-link active" aria-current="page">
                 <i class="bi bi-geo-alt-fill"></i><span>Paradas</span>
             </a>
-            <a href="asistencias.php" class="nav-link">
+            <a href="#" class="nav-link" onclick="alert('Aún en desarrollo'); return false;">
                 <i class="bi bi-clipboard-check-fill"></i>
                 <span>Control de asistencia</span>
             </a>

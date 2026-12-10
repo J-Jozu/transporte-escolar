@@ -3,7 +3,7 @@
 require_once __DIR__ . '/../config/supabase.php';
 
 /**
- * Obtiene una parada local para pruebas sin acceder a la base de datos.
+ * Obtiene las paradas locales usadas por las pruebas sin conexión.
  */
 function listarParadasMock(): array
 {
@@ -20,6 +20,41 @@ function listarParadasMock(): array
         $parada['buses'] = [];
     }
     unset($parada);
+
+    $datosRutas = require __DIR__ . '/../Test/data/mock_rutas.php';
+    $busesPorId = [];
+    foreach ($datosRutas['buses'] as $bus) {
+        $busesPorId[(string) $bus['id_bus']] = $bus;
+    }
+
+    $rutas = $_SESSION['rutas_mock'] ?? [];
+    foreach ($rutas as $ruta) {
+        $idsParadas = $ruta['ids_paradas'] ?? array_map(
+            fn($parada) => is_array($parada)
+                ? ($parada['id_parada'] ?? '')
+                : $parada,
+            $ruta['paradas'] ?? []
+        );
+
+        foreach ($idsParadas as $idParada) {
+            foreach ($paradas as &$parada) {
+                if ((string) $parada['id_parada'] !== (string) $idParada) {
+                    continue;
+                }
+
+                $parada['ruta'] = [
+                    'id_ruta' => $ruta['id_ruta'],
+                    'nombre' => $ruta['nombre']
+                ];
+
+                $bus = $busesPorId[(string) ($ruta['id_bus'] ?? '')] ?? null;
+                if (is_array($bus) && !empty($bus['placa'])) {
+                    $parada['buses'] = [$bus['placa']];
+                }
+            }
+            unset($parada);
+        }
+    }
 
     return $paradas;
 }

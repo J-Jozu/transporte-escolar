@@ -12,6 +12,7 @@ if (
 }
 
 require_once __DIR__ . '/../controllers/RutasController.php';
+require_once __DIR__ . '/../Test/RutasControllerMock.php';
 
 function escaparRuta($valor): string
 {
@@ -21,6 +22,24 @@ function escaparRuta($valor): string
 $mensaje = $_SESSION['mensaje_ruta'] ?? '';
 $tipoMensaje = $_SESSION['tipo_mensaje_ruta'] ?? 'success';
 unset($_SESSION['mensaje_ruta'], $_SESSION['tipo_mensaje_ruta']);
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['accion'] ?? '') === 'eliminar') {
+    try {
+        eliminarRutaMock((string) ($_POST['id_ruta'] ?? ''));
+        $_SESSION['mensaje_ruta'] = 'La ruta se eliminó correctamente.';
+        $_SESSION['tipo_mensaje_ruta'] = 'success';
+    } catch (InvalidArgumentException $e) {
+        $_SESSION['mensaje_ruta'] = $e->getMessage();
+        $_SESSION['tipo_mensaje_ruta'] = 'danger';
+    } catch (Throwable $e) {
+        error_log('Error al eliminar ruta mock: ' . $e->getMessage());
+        $_SESSION['mensaje_ruta'] = 'No se pudo eliminar la ruta. Inténtalo nuevamente.';
+        $_SESSION['tipo_mensaje_ruta'] = 'danger';
+    }
+
+    header('Location: rutas.php');
+    exit;
+}
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['accion'] ?? '') === 'guardar') {
     try {
@@ -35,7 +54,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['accion'] ?? '') === 'guard
             throw new InvalidArgumentException('La lista de ubicaciones no es válida.');
         }
 
-        guardarRuta(
+        guardarRutaMock(
             (string) ($_POST['id_ruta'] ?? ''),
             (string) ($_POST['nombre'] ?? ''),
             (string) ($_POST['id_bus'] ?? ''),
@@ -62,11 +81,11 @@ $datosRutas = ['rutas' => [], 'paradas' => [], 'buses' => []];
 $errorCarga = '';
 
 try {
-    $datosRutas = cargarDatosRutas();
+    $datosRutas = cargarDatosRutasMock();
 } catch (Throwable $e) {
     error_log('Error al cargar rutas: ' . $e->getMessage());
     $errorCarga =
-        'No se pudieron cargar las rutas. Confirma que la migración de rutas esté aplicada y vuelve a intentarlo.';
+        'No se pudieron cargar las rutas mock. Inténtalo nuevamente.';
 }
 
 $nombreUsuario = trim(
@@ -137,7 +156,7 @@ if ($nombreUsuario === '') {
             <a href="paradas.php" class="nav-link">
                 <i class="bi bi-geo-alt-fill"></i><span>Paradas</span>
             </a>
-            <a href="asistencias.php" class="nav-link">
+            <a href="#" class="nav-link" onclick="alert('Aún en desarrollo'); return false;">
                 <i class="bi bi-clipboard-check-fill"></i>
                 <span>Control de asistencia</span>
             </a>
@@ -366,6 +385,8 @@ if ($nombreUsuario === '') {
     function renderRutas() {
         listaRutas.replaceChildren();
         rutas.forEach((ruta) => {
+            const fila = document.createElement('div');
+            fila.className = 'route-item-row';
             const item = document.createElement('button');
             item.type = 'button';
             item.className = `route-item${ruta === rutaSeleccionada ? ' selected' : ''}`;
@@ -381,7 +402,27 @@ if ($nombreUsuario === '') {
                 <i class="bi bi-chevron-right route-chevron"></i>`;
             item.addEventListener('click', () => seleccionarRuta(ruta));
             item.title = `${total} estudiante(s)`;
-            listaRutas.append(item);
+            fila.append(item);
+
+            if (!ruta.draft) {
+                const formularioEliminar = document.createElement('form');
+                formularioEliminar.method = 'POST';
+                formularioEliminar.action = 'rutas.php';
+                formularioEliminar.className = 'route-delete-form';
+                formularioEliminar.addEventListener('submit', (evento) => {
+                    if (!window.confirm(`¿Eliminar la ruta "${ruta.name}"? Sus paradas quedarán disponibles.`)) {
+                        evento.preventDefault();
+                    }
+                });
+                formularioEliminar.innerHTML = `
+                    <input type="hidden" name="accion" value="eliminar">
+                    <input type="hidden" name="id_ruta" value="${htmlSeguro(ruta.id_ruta)}">
+                    <button type="submit" class="route-delete-button" aria-label="Eliminar ${htmlSeguro(ruta.name)}" title="Eliminar ruta">
+                        <i class="bi bi-trash"></i>
+                    </button>`;
+                fila.append(formularioEliminar);
+            }
+            listaRutas.append(fila);
         });
         document.getElementById('rutasVacias').classList.toggle('d-none', rutas.length > 0);
     }
@@ -499,9 +540,9 @@ if ($nombreUsuario === '') {
             const id = evento.dataTransfer.getData('text/plain') || draggedStopId;
             if (!id) return;
             if (esRuta) {
-                moverUbicacion(id, '', false);
-            } else {
                 moverUbicacion(id, '', true);
+            } else {
+                moverUbicacion(id, '', false);
             }
         });
     }
@@ -636,6 +677,9 @@ if ($nombreUsuario === '') {
     });
 
     document.getElementById('cerrarEditorRuta').addEventListener('click', () => {
+        if (rutaSeleccionada?.draft) {
+            rutas.splice(rutas.indexOf(rutaSeleccionada), 1);
+        }
         rutaSeleccionada = null;
         editorRuta.classList.add('d-none');
         mapaSubtitulo.textContent = 'Selecciona una ruta o crea una nueva para configurar sus paradas.';

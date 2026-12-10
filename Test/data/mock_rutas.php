@@ -1,7 +1,9 @@
 <?php
 
 /**
- * Rutas y buses locales para probar el editor sin conexión a Supabase.
+ * Buses locales para probar el editor sin conexión a Supabase.
+ *
+ * Las rutas se crean y mantienen en la sesión usando las paradas mock.
  */
 return [
     'buses' => [
@@ -22,22 +24,6 @@ return [
             'placa' => 'MOCK-303',
             'capacidad' => 10,
             'estado' => true
-        ]
-    ],
-    'rutas' => [
-        [
-            'id_ruta' => 'mock-route-001',
-            'nombre' => 'Ruta Centro',
-            'id_bus' => 'mock-bus-001',
-            'estado' => true,
-            'paradas' => ['00001', '00002']
-        ],
-        [
-            'id_ruta' => 'mock-route-002',
-            'nombre' => 'Ruta Barrios',
-            'id_bus' => 'mock-bus-002',
-            'estado' => true,
-            'paradas' => ['00003', '00004']
         ]
     ]
 ];

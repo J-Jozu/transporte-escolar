@@ -134,7 +134,7 @@ if ($nombreUsuario === '') {
                 <span>Paradas</span>
             </a>
 
-            <a href="asistencias.php" class="nav-link">
+            <a href="#" class="nav-link" onclick="alert('Aún en desarrollo'); return false;">
                 <i class="bi bi-clipboard-check-fill"></i>
                 <span>Control de asistencia</span>
             </a>
@@ -210,7 +210,8 @@ if ($nombreUsuario === '') {
                 <div class="alert alert-warning" role="alert">
                     <i class="bi bi-exclamation-triangle me-2"></i>
                     No fue posible cargar toda la información.
-                    Comprueba los permisos de Supabase e inténtalo de nuevo.
+                    Se muestran los datos disponibles; revisa los permisos de Supabase
+                    o vuelve a iniciar sesión si el problema continúa.
                 </div>
             <?php endif; ?>
 

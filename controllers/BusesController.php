@@ -15,13 +15,31 @@ function listarBuses(): array
     $token = obtenerTokenBus();
 
     $respuesta = supabaseRequest(
-        'buses?select=*,conductor:conductores(nombre,apellido)'
+        'buses?select=*,conductor:conductores('
+        . 'id_conductor,usuario:usuarios!conductores_id_usuario_fkey('
+        . 'nombre,apellido))'
         . '&order=placa.asc',
         'GET',
         null,
         '',
         $token
     );
+
+    foreach ($respuesta as &$bus) {
+        $conductor = $bus['conductor'] ?? null;
+        if (!is_array($conductor)) {
+            continue;
+        }
+
+        $usuario = $conductor['usuario'] ?? null;
+        unset($conductor['usuario']);
+        if (is_array($usuario)) {
+            $conductor['nombre'] = $usuario['nombre'] ?? '';
+            $conductor['apellido'] = $usuario['apellido'] ?? '';
+        }
+        $bus['conductor'] = $conductor;
+    }
+    unset($bus);
 
     return $respuesta;
 }
@@ -31,21 +49,39 @@ function listarBuses(): array
  */
 function listarConteoEstudiantesPorBus(): array
 {
-    $estudiantes = supabaseRequest(
-        'estudiantes',
+    $asignaciones = supabaseRequest(
+        'estudiantes_zonas',
         'GET',
         null,
-        '?select=id_bus',
+        '?select=id_estudiante,'
+        . 'ruta:rutas!inner(id_bus,estado),'
+        . 'estudiante:estudiantes!inner(id_estudiante,estado)'
+        . '&estado=eq.true&ruta.estado=eq.true&estudiante.estado=eq.true',
         obtenerTokenBus()
     );
 
-    $conteos = [];
+    $estudiantesPorBus = [];
 
-    foreach ($estudiantes as $estudiante) {
-        $idBus = $estudiante['id_bus'] ?? null;
-        if ($idBus !== null) {
-            $conteos[$idBus] = ($conteos[$idBus] ?? 0) + 1;
+    foreach ($asignaciones as $asignacion) {
+        $ruta = $asignacion['ruta'] ?? null;
+        $estudiante = $asignacion['estudiante'] ?? null;
+        if (
+            !is_array($ruta) ||
+            empty($ruta['id_bus']) ||
+            !is_array($estudiante) ||
+            empty($estudiante['id_estudiante'])
+        ) {
+            continue;
         }
+
+        $idBus = (string) $ruta['id_bus'];
+        $idEstudiante = (string) $estudiante['id_estudiante'];
+        $estudiantesPorBus[$idBus][$idEstudiante] = true;
+    }
+
+    $conteos = [];
+    foreach ($estudiantesPorBus as $idBus => $estudiantes) {
+        $conteos[$idBus] = count($estudiantes);
     }
 
     return $conteos;
@@ -60,13 +96,38 @@ function listarConductoresDisponibles(): array
     $token = obtenerTokenBus();
 
     $conductores = supabaseRequest(
-        'conductores?select=id_conductor,nombre,apellido'
-        . '&order=apellido.asc,nombre.asc',
+        'conductores?select=id_conductor,usuario:usuarios!'
+        . 'conductores_id_usuario_fkey(nombre,apellido)'
+        . '&order=numero_licencia.asc',
         'GET',
         null,
         '',
         $token
     );
+
+    foreach ($conductores as &$conductor) {
+        $usuario = $conductor['usuario'] ?? null;
+        unset($conductor['usuario']);
+        if (is_array($usuario)) {
+            $conductor['nombre'] = $usuario['nombre'] ?? '';
+            $conductor['apellido'] = $usuario['apellido'] ?? '';
+        }
+    }
+    unset($conductor);
+
+    usort($conductores, static function (array $a, array $b): int {
+        $apellido = strnatcasecmp(
+            (string) ($a['apellido'] ?? ''),
+            (string) ($b['apellido'] ?? '')
+        );
+
+        return $apellido !== 0
+            ? $apellido
+            : strnatcasecmp(
+                (string) ($a['nombre'] ?? ''),
+                (string) ($b['nombre'] ?? '')
+            );
+    });
 
     $buses = supabaseRequest(
         'buses?select=id_conductor',

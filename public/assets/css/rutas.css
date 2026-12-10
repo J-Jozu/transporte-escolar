@@ -236,11 +236,18 @@
     overflow-y: auto;
 }
 
+.route-item-row {
+    display: flex;
+    align-items: stretch;
+    gap: 4px;
+}
+
 .route-item {
     display: flex;
+    flex: 1;
     align-items: center;
     gap: 10px;
-    width: 100%;
+    width: auto;
     padding: 11px 10px;
     border: 1px solid transparent;
     border-radius: 9px;
@@ -248,6 +255,26 @@
     background: #fff;
     text-align: left;
     transition: background .15s, border-color .15s;
+}
+
+.route-delete-form {
+    display: flex;
+    flex: 0 0 36px;
+}
+
+.route-delete-button {
+    width: 36px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    color: #9a5360;
+    background: transparent;
+}
+
+.route-delete-button:hover,
+.route-delete-button:focus-visible {
+    border-color: #f1d2d7;
+    color: #a32135;
+    background: #fff1f2;
 }
 
 .route-item:hover {

@@ -5,7 +5,7 @@
  */
 function listarParadasMock(): array
 {
-    $paradas = require __DIR__ . '/../data/mock_paradas.php';
+    $paradas = require __DIR__ . '/data/mock_paradas.php';
 
     foreach ($paradas as &$parada) {
         $idAcudiente = trim((string) ($parada['id_acudiente'] ?? ''));

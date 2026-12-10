@@ -218,7 +218,7 @@ if ($nombreUsuario === '') {
                 <span>Paradas</span>
             </a>
 
-            <a href="asistencias.php" class="nav-link">
+            <a href="#" class="nav-link" onclick="alert('Aún en desarrollo'); return false;">
                 <i class="bi bi-clipboard-check-fill"></i>
                 <span>Control de asistencia</span>
             </a>
